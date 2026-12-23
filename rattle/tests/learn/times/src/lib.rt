@@ -1,0 +1,17 @@
+// Copyright 2026 Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn times(x: u8, y: u8) -> u32
+    ensures { result ≡ x * y }
+{
+    let mut total = 0;
+    let mut i = 0;
+    while i < y {
+        total += x as u32;
+        i += 1;
+    }
+    total
+}

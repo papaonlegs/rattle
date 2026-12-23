@@ -1,0 +1,29 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from std.Path use refl, ◌≡◌
+
+data Direction : Type 0 where
+  north east south west : Direction
+
+-- A quarter turn to the right.
+right : Direction → Direction
+right north = east
+right east = south
+right south = west
+right west = north
+
+-- Exercise 1: a quarter turn to the left. Replace each ? with a direction.
+left : Direction → Direction
+left north = west
+left east = north
+left south = east
+left west = south
+
+-- Exercise 2: turning right and then left changes nothing. Replace each ? with a proof.
+right_then_left : (d : Direction) → left (right d) ≡ d
+unfolding left right
+right_then_left north = refl
+right_then_left east = refl
+right_then_left south = refl
+right_then_left west = refl

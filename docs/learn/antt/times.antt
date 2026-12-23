@@ -1,0 +1,23 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, suc, zero, ◌*◌, ◌+◌
+from std.Path use ◌≡◌
+
+-- The loop with some rounds left to go. Each round adds x to the total.
+loop : ℕ → ℕ → ℕ → ℕ
+loop x zero total = total
+loop x (suc rounds) total = loop x rounds (total + x)
+
+times : ℕ → ℕ → ℕ
+times x y = loop x y 0
+
+-- The invariant: what the loop adds, whatever the total is when we look.
+loop_adds : (x rounds total : ℕ) → loop x rounds total ≡ total + x * rounds
+unfolding loop
+loop_adds x zero total = omega
+loop_adds x (suc rounds) total = omega (loop_adds x rounds (total + x))
+
+times_right : (x y : ℕ) → times x y ≡ x * y
+unfolding times
+times_right x y = omega (loop_adds x y 0)

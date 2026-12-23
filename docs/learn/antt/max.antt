@@ -1,0 +1,24 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use ltb
+from std.Bool use cond
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- cond test a b is  if test { a } else { b },  and  ltb x y  is the test x < y.
+max : ℕ → ℕ → ℕ
+max x y = cond (ltb x y) y x
+
+left : (x y : ℕ) → x ≤ max x y
+unfolding max
+left x y = grind_qf
+
+right : (x y : ℕ) → y ≤ max x y
+unfolding max
+right x y = grind_qf
+
+one : (x y : ℕ) → (max x y ≡ x) ⊎ (max x y ≡ y)
+unfolding max
+one x y = grind_qf

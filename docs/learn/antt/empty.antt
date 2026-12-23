@@ -1,0 +1,14 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from std.Path use ◌≡◌
+
+-- Keep a volume between 5 and 10 as it is.
+keep : ℕ → ℕ
+keep n = 0
+
+-- The promise: if n is between 5 and 10, keep n is n.
+keeps_it : (n : ℕ) → 10 ≤ n → n ≤ 5 → keep n ≡ n
+unfolding keep
+keeps_it n low high = omega

@@ -47,7 +47,7 @@ Updated 23 December 2026. Each finished item links to the change or the result, 
 - [ ] Enforce memory limits on a Mac ([#24](https://github.com/rattlelang/rattle/pull/24), draft)
 - [ ] Fix the known faults in the proof checker that other Rattle projects have already fixed, with credit
 - [ ] Encode ARM64 instructions in Rattle, as the first piece of a Mac compiler ([#63](https://github.com/rattlelang/rattle/pull/63), draft)
-- [ ] Publish the first lessons of a course for people new to proofs
+- [x] Publish [the first lessons](docs/learn) of a course for people new to proofs
 
 **Main goals ahead**
 
@@ -75,7 +75,9 @@ cd docs/primer
 ../../target/release/antt check --no-cache src/Holes.antt   # unfinished: refused, with its open goals
 ```
 
-Then read [the AnTT primer](antt/docs/primer.md), which explains both files, or [the language guide](rattle/docs/GUIDE.md).
+**New to proofs?** Take [the short course](docs/learn/README.md). It starts with a bug that four tests missed, and the first five lessons need only the proof checker.
+
+Otherwise, read [the AnTT primer](antt/docs/primer.md), which explains both files, or [the language guide](rattle/docs/GUIDE.md).
 
 ## Take part
 

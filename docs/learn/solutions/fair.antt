@@ -1,0 +1,25 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌/◌, ◌≤◌
+from std.Path use ◌≡◌
+
+-- Three people share n coins.
+first : ℕ → ℕ
+first n = n / 3
+
+second : ℕ → ℕ
+second n = n / 3
+
+third : ℕ → ℕ
+third n = n / 3 + n % 3
+
+-- No coin is lost.
+nothing_lost : (n : ℕ) → first n + second n + third n ≡ n
+unfolding first second third
+nothing_lost n = omega
+
+-- The third person gets at most two coins more than the first.
+fair : (n : ℕ) → third n ≤ first n + 2
+unfolding first third
+fair n = omega

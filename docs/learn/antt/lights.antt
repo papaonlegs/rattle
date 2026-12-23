@@ -1,0 +1,21 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from std.Path use refl, ◌≡◌
+
+-- A traffic light is one of three things.
+data Light : Type 0 where
+  red green yellow : Light
+
+-- The light that comes next.
+next : Light → Light
+next red = green
+next green = yellow
+next yellow = red
+
+-- After three steps, every light is back where it started.
+three_steps : (l : Light) → next (next (next l)) ≡ l
+unfolding next
+three_steps red = refl
+three_steps green = refl
+three_steps yellow = refl

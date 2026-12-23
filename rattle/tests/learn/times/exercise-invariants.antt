@@ -1,0 +1,14 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.times.crate.given use times-given
+from RattleGenerated.Prelude use ◌*◌, ◌+◌, ◌-◌, ◌≡◌, ◌≤◌
+
+abbrev pub times {𝓁} : times-given {𝓁, _}
+times = record {
+  loop-left = λ now. (now.left ≤ now.y);          -- change me
+  loop-left-measure = λ now. now.left;
+}

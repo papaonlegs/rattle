@@ -1,0 +1,25 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌/◌
+from std.Path use refl, ◌≡◌
+
+-- Three people share n coins. What does each one get?
+first : ℕ → ℕ
+first n = n / 3
+
+second : ℕ → ℕ
+second n = n / 3
+
+third : ℕ → ℕ
+third n = n / 3          -- change me
+
+-- This test passes.
+test_9 : first 9 + second 9 + third 9 ≡ 9
+unfolding first second third
+test_9 = refl
+
+-- The promise: no coin is lost.
+nothing_lost : (n : ℕ) → first n + second n + third n ≡ n
+unfolding first second third
+nothing_lost n = omega

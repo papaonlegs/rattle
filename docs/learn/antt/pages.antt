@@ -1,0 +1,35 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
+from std.Path use refl, ◌≡◌
+
+-- How many pages do n lines need, at 10 lines a page?
+pages : ℕ → ℕ
+pages n = n / 10 + 1
+
+-- Four tests. Each one looks at one input.
+test_1 : pages 1 ≡ 1
+unfolding pages
+test_1 = refl
+
+test_9 : pages 9 ≡ 1
+unfolding pages
+test_9 = refl
+
+test_25 : pages 25 ≡ 3
+unfolding pages
+test_25 = refl
+
+test_99 : pages 99 ≡ 10
+unfolding pages
+test_99 = refl
+
+-- Two promises. Each one is about every n.
+enough_room : (n : ℕ) → n ≤ pages n * 10
+unfolding pages
+enough_room n = omega
+
+no_empty_page : (n : ℕ) → pages n * 10 < n + 10
+unfolding pages
+no_empty_page n = omega

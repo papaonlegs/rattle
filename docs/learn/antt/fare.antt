@@ -1,0 +1,23 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from native.Bool use ltb
+from std.Bool use cond
+from std.Path use ◌≡◌
+
+-- Children under 12 pay 1. People of 65 and over pay 2. Everyone else pays 3.
+fare : ℕ → ℕ
+fare age = cond (ltb age 12) 1 (cond (ltb 65 age) 2 3)          -- change me
+
+child : (age : ℕ) → age < 12 → fare age ≡ 1
+unfolding fare
+child age young = grind_qf
+
+adult : (age : ℕ) → 12 ≤ age → age < 65 → fare age ≡ 3
+unfolding fare
+adult age grown not_old = grind_qf
+
+senior : (age : ℕ) → 65 ≤ age → fare age ≡ 2
+unfolding fare
+senior age old = grind_qf

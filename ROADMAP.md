@@ -32,8 +32,8 @@ You shouldn't need a mathematics degree, or a build that takes hours, to underst
 
 **Done when** someone who has never written a proof can finish a short course in an afternoon, without help, and then repair a broken program they haven't seen before.
 
-- [ ] Publish the first lessons, which need only the ready-made proof checker on a Mac or a build of it on Linux
-- [ ] Add lessons on contracts, loops and repairs. These need the full compiler, so they stay Linux-only until the Mac goal is met
+- [x] Publish [the first lessons](docs/learn), which need only the ready-made proof checker on a Mac or a build of it on Linux
+- [x] Add [lessons on contracts, loops and repairs](docs/learn/6-contract.md). These need the full compiler, so they stay Linux-only until the Mac goal is met
 - [ ] Check every example, mistake and solution automatically on each change
 - [ ] Have five people who are new to proofs finish it, and fix the places where they got stuck
 

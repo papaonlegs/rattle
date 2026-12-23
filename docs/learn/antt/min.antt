@@ -1,0 +1,24 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use ltb
+from std.Bool use cond
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- The smaller of two numbers.
+min : ℕ → ℕ → ℕ
+min x y = x          -- change me
+
+left : (x y : ℕ) → min x y ≤ x
+unfolding min
+left x y = grind_qf
+
+right : (x y : ℕ) → min x y ≤ y
+unfolding min
+right x y = grind_qf
+
+one : (x y : ℕ) → (min x y ≡ x) ⊎ (min x y ≡ y)
+unfolding min
+one x y = grind_qf

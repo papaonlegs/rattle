@@ -1,0 +1,26 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ
+from std.Path use ap, refl, ◌≡◌
+
+-- A list of numbers is empty, or it is a number put in front of a list.
+data List : Type 0 where
+  empty : List
+  put : ℕ → List → List
+
+-- All of xs, followed by all of ys.
+join : List → List → List
+join empty ys = ys
+join (put x xs) ys = put x (join xs ys)
+
+-- Joining an empty list in front changes nothing.
+empty_first : (ys : List) → join empty ys ≡ ys
+unfolding join
+empty_first ys = refl
+
+-- Joining an empty list behind changes nothing.
+empty_last : (xs : List) → join xs empty ≡ xs
+unfolding join
+empty_last empty = refl
+empty_last (put x xs) = ap (put x) (empty_last xs)

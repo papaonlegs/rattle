@@ -1,0 +1,11 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌+◌
+from std.Path use ◌≡◌
+
+-- An axiom is a statement that is assumed. Nobody has proved this one, and it is false.
+axiom trust_me : (n : ℕ) → n ≡ n + 1
+
+borrowed : (n : ℕ) → n ≡ n + 1
+borrowed n = trust_me n

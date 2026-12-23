@@ -1,0 +1,30 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌+◌
+from std.Path use ap, refl, ◌≡◌
+
+data List : Type 0 where
+  empty : List
+  put : ℕ → List → List
+
+join : List → List → List
+join empty ys = ys
+join (put x xs) ys = put x (join xs ys)
+
+-- How many numbers are in the list?
+size : List → ℕ
+size empty = 0
+size (put x xs) = 1 + size xs
+
+-- Exercise 1. It doesn't matter which two lists you join first.
+join_twice : (xs ys zs : List) → join (join xs ys) zs ≡ join xs (join ys zs)
+unfolding join
+join_twice empty ys zs = ?
+join_twice (put x xs) ys zs = ?
+
+-- Exercise 2. No number gets lost.
+join_size : (xs ys : List) → size (join xs ys) ≡ size xs + size ys
+unfolding join size
+join_size empty ys = ?
+join_size (put x xs) ys = ?
