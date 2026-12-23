@@ -1,0 +1,23 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from native.Bool use ltb
+from std.Bool use cond
+from std.Path use ◌≡◌
+
+-- Keep x between low and high.
+clamp : ℕ → ℕ → ℕ → ℕ
+clamp x low high = cond (ltb x low) high (cond (ltb high x) low x)
+
+too_low : (x low high : ℕ) → low ≤ high → x < low → clamp x low high ≡ low
+unfolding clamp
+too_low x low high ordered below = grind_qf
+
+too_high : (x low high : ℕ) → low ≤ high → high < x → clamp x low high ≡ high
+unfolding clamp
+too_high x low high ordered above = grind_qf
+
+just_right : (x low high : ℕ) → low ≤ x → x ≤ high → clamp x low high ≡ x
+unfolding clamp
+just_right x low high above below = grind_qf

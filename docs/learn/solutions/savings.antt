@@ -1,0 +1,20 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, suc, zero, ◌*◌, ◌+◌
+from std.Path use ◌≡◌
+
+-- Each day, 5 coins go into the jar and 2 come out.
+jar : ℕ → ℕ → ℕ
+jar zero coins = coins
+jar (suc days) coins = jar days (coins + 3)
+
+-- Exercise: say what the jar holds at the end, whatever it holds now.
+jar_holds : (days coins : ℕ) → jar days coins ≡ coins + 3 * days
+unfolding jar
+jar_holds zero coins = omega
+jar_holds (suc days) coins = omega (jar_holds days (coins + 3))
+
+-- An empty jar has 21 coins after a week.
+one_week : jar 7 0 ≡ 21
+one_week = omega (jar_holds 7 0)

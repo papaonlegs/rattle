@@ -1,0 +1,13 @@
+// Copyright 2026 Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn min(x: u8, y: u8) -> u8
+    ensures left { result ≤ x }
+    ensures right { result ≤ y }
+    ensures one { (result ≡ x) ⊎ (result ≡ y) }
+{
+    x
+}

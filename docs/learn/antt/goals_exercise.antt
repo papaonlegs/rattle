@@ -1,0 +1,24 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from std.Path use ap, sym, ◌∙◌, ◌≡◌
+
+data Light : Type 0 where
+  red green yellow : Light
+
+next : Light → Light
+next red = green
+next green = yellow
+next yellow = red
+
+-- Exercise 1.
+same_next : (a b : Light) → a ≡ b → next a ≡ next b
+same_next a b p = ?
+
+-- Exercise 2. The two sides have changed places.
+other_way : (a b : Light) → a ≡ b → next b ≡ next a
+other_way a b p = ?
+
+-- Exercise 3. Join two steps.
+through : (a b c : Light) → a ≡ next b → b ≡ next c → a ≡ next (next c)
+through a b c p q = ?

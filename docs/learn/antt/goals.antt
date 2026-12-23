@@ -1,0 +1,28 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+data Light : Type 0 where
+  red green yellow : Light
+
+next : Light → Light
+next red = green
+next green = yellow
+next yellow = red
+
+before : Light → Light
+before red = yellow
+before green = red
+before yellow = green
+
+-- Going forward and then back changes nothing.
+back_again : (l : Light) → before (next l) ≡ l
+unfolding before next
+back_again red = refl
+back_again green = refl
+back_again yellow = refl
+
+-- If a is the light after b, then b is the light before a.
+undo : (a b : Light) → a ≡ next b → before a ≡ b
+undo a b p = ?

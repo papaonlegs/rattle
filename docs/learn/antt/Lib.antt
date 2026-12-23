@@ -1,0 +1,20 @@
+-- Copyright 2026 Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+
+mod pages
+mod coins
+mod lights
+mod compass
+mod goals
+mod goals_exercise
+mod lists
+mod lists_exercise
+mod yes
+mod empty
+mod fair
+mod max
+mod min
+mod times
+mod savings
+mod clamp
+mod fare
