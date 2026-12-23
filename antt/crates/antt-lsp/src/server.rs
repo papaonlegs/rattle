@@ -48,6 +48,9 @@ pub struct Server<'f> {
     front_ends: &'f [&'f dyn FrontEnd],
     docs: HashMap<String, Document>,
     initialized: bool,
+    /// Whether hover texts are plain text: the editor's `textDocument.hover.contentFormat` in
+    /// `initialize` listed `plaintext` before any format that the server supports.
+    plaintext_hover: bool,
     shutdown: bool,
     /// When the files the open documents' analyses read were last checked for changes on disk.
     looked: Option<std::time::Instant>,
@@ -151,6 +154,7 @@ impl<'f> Server<'f> {
             front_ends,
             docs: HashMap::new(),
             initialized: false,
+            plaintext_hover: false,
             shutdown: false,
             looked: None,
             look_every: std::time::Duration::from_secs(1),
@@ -203,6 +207,15 @@ impl<'f> Server<'f> {
             )),
             "initialize" => {
                 self.initialized = true;
+                // LSP lists the formats an editor accepts for a hover in its order of preference:
+                // the first one that the server supports is the one it gets, and Markdown when the
+                // editor lists none that it supports.
+                let formats = &params["capabilities"]["textDocument"]["hover"]["contentFormat"];
+                let supported = |k: &&str| matches!(*k, "plaintext" | "markdown");
+                let first = (formats.as_array().into_iter().flatten())
+                    .filter_map(Value::as_str)
+                    .find(supported);
+                self.plaintext_hover = first == Some("plaintext");
                 Ok(self.capabilities())
             }
             "shutdown" => {
@@ -502,6 +515,7 @@ impl<'f> Server<'f> {
     }
 
     fn hover(&mut self, params: &Value) -> Result<Value, RpcError> {
+        let plain = self.plaintext_hover;
         let Some((doc, analysis, offset)) = self.doc_at(params)? else {
             return Ok(Value::Null);
         };
@@ -509,19 +523,28 @@ impl<'f> Server<'f> {
             return Ok(Value::Null);
         };
         let idx = LineIndex::new(&doc.text);
+        // (plain text has no code fences)
+        let code = |text: &str| match plain {
+            true => text.to_owned(),
+            false => format!("```antt\n{text}\n```"),
+        };
         let (declared, instantiated) = h.shown();
-        let mut md = format!("```antt\n{declared}\n```");
+        let mut value = code(&declared);
         if let Some(inst) = &instantiated {
-            md += &format!("\n\nat this use:\n```antt\n{inst}\n```");
+            value += &format!("\n\nat this use:\n{}", code(inst));
         }
         if let Some(cx) = &h.context {
-            md += &format!("\n\ncontext:\n```antt\n{cx}\n```");
+            value += &format!("\n\ncontext:\n{}", code(cx));
         }
         if let Some(doc) = &h.doc {
-            md += &format!("\n\n{doc}");
+            value += &format!("\n\n{doc}");
         }
+        let kind = match plain {
+            true => "plaintext",
+            false => "markdown",
+        };
         Ok(json!({
-            "contents": {"kind": "markdown", "value": md},
+            "contents": {"kind": kind, "value": value},
             "range": idx.range_json(h.span.start as usize, h.span.end as usize),
         }))
     }
@@ -551,7 +574,7 @@ impl<'f> Server<'f> {
                             json!({"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}})
                         }
                     };
-                    Some(json!({"uri": path_to_uri(&path), "range": range}))
+                    Some(json!({"uri": path_to_uri(&without_dot_segments(&path)), "range": range}))
                 }
                 // (there is no file for an editor to open)
                 DefSite::BuiltIn { .. } | DefSite::Built { .. } => None,
@@ -786,10 +809,27 @@ pub fn token_type_name(k: TokenKind) -> &'static str {
     }
 }
 
-/// `file:///a/b%20c.antt` → `/a/b c.antt`; anything else is returned unchanged (the front end
-/// only looks at the extension).
+/// Decode local file URIs with an absent, empty or localhost authority.
+/// Leave other URIs unchanged.
 pub fn uri_to_path(uri: &str) -> String {
-    let Some(rest) = uri.strip_prefix("file://") else {
+    let Some((scheme, rest)) = uri.split_once(':') else {
+        return uri.to_owned();
+    };
+    if !scheme.eq_ignore_ascii_case("file") {
+        return uri.to_owned();
+    }
+    let rest = if let Some(authority_and_path) = rest.strip_prefix("//") {
+        let Some(i) = authority_and_path.find('/') else {
+            return uri.to_owned();
+        };
+        let (host, path) = authority_and_path.split_at(i);
+        if !host.is_empty() && !host.eq_ignore_ascii_case("localhost") {
+            return uri.to_owned();
+        }
+        path
+    } else if rest.starts_with('/') {
+        rest
+    } else {
         return uri.to_owned();
     };
     let bytes = rest.as_bytes();
@@ -823,6 +863,27 @@ pub fn path_to_uri(path: &str) -> String {
         }
     }
     s
+}
+
+/// An absolute `path` without its `.`, `..` and empty segments, as RFC 3986 §5.2.4 takes them out of a URI:
+/// `/a/b/../c/./d` → `/a/c/d`. A project file's `"../lib"` leaves such segments in the paths of the files
+/// below it, and an editor knows a document by the text of its URI: with them, a definition would send it to
+/// a second document for a file that it has open. The text alone is read, as an editor reads it, so a `..`
+/// after a symbolic link to a folder names what the editor would open, not what the system would. Any
+/// other path is returned unchanged.
+pub fn without_dot_segments(path: &str) -> String {
+    if !path.starts_with('/') {
+        return path.to_owned();
+    }
+    let mut kept: Vec<&str> = Vec::new();
+    for segment in path.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => _ = kept.pop(),
+            _ => kept.push(segment),
+        }
+    }
+    format!("/{}", kept.join("/"))
 }
 
 /// The analysis of a document whose front end panicked: one diagnostic, nothing else.
