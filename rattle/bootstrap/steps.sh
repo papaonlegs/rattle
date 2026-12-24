@@ -166,19 +166,39 @@ source_step() {
   step "$@" "${options[@]}" "$(root "$3")"
 }
 
-# compile COMPILER FOLDER CRATE [STEP]. Each crate waits only for the interfaces of those before it.
-compile() {
-  local crate job jobs=()
-  for crate in $(crates "$3"); do
-    echo "  $(name "$crate")"
-    source_step "$1" "$2" "$crate" "${4:-object}" &
-    jobs+=($!)
-    source_step "$1" "$2" "$crate" interface &
-    source_step "$1" "$2" "$crate" codegen-interface
-    wait $!
+# Linux can give a finished job's process ID to a later child, and `wait` then reports on that one.
+# So a job makes a file in $finished as its last act, and only that file shows that it succeeded.
+# It is outside the stage's folder, where a hostile compiler could make one. A job can't be followed
+# by && or ||, or be in an `if`, as `set -e` then ignores what fails within it.
+# After a failure, the others end before the folder goes, so that none of them writes there later.
+
+# require_finished JOB..: fails unless each of these jobs succeeded.
+require_finished() {
+  local job failed=
+  for job; do
+    [ -e "$finished/$job" ] || { echo "error: the job $job failed" >&2; failed=yes; }
   done
-  for job in "${jobs[@]}"; do wait "$job"; done
+  [ ! "$failed" ] || exit 1
 }
+
+# compile COMPILER FOLDER CRATE [STEP]. Each crate waits only for the interfaces of those before it.
+compile() (
+  finished=$(mktemp -d)
+  trap 'wait; rm -rf "$finished"' EXIT
+  jobs=()
+  for crate in $(crates "$3"); do
+    job=$(name "$crate")
+    echo "  $job"
+    { source_step "$1" "$2" "$crate" "${4:-object}"; : > "$finished/$job.${4:-object}"; } &
+    jobs+=("$job.${4:-object}")
+    { source_step "$1" "$2" "$crate" interface; : > "$finished/$job.interface"; } &
+    source_step "$1" "$2" "$crate" codegen-interface
+    wait $! 2> /dev/null || true
+    require_finished "$job.interface"
+  done
+  wait
+  require_finished "${jobs[@]}"
+)
 
 # compile_with_prover COMPILER FOLDER. It also writes the two files that the image needs.
 compile_with_prover() {
@@ -188,17 +208,25 @@ compile_with_prover() {
 }
 
 # optimize COMPILER FOLDER [-O3]. It compiles the whole compiler, by default as a dev build.
-optimize() {
-  local crate job jobs=()
+optimize() (
   compile "$1" "$2" compiler/cli/rattle bodies
 
+  finished=$(mktemp -d)
+  trap 'wait; rm -rf "$finished"' EXIT
+  jobs=() ids=()
   for crate in $(crates compiler/cli/rattle); do
-    [ ${#jobs[@]} -lt "$(nproc)" ] || { wait "${jobs[0]}"; jobs=("${jobs[@]:1}"); }
-    optimize_crate "$1" "$2" "$crate" "${@:3}" &
-    jobs+=($!)
+    if [ ${#jobs[@]} -ge "$(nproc)" ]; then
+      wait "${ids[0]}" 2> /dev/null || true
+      require_finished "${jobs[0]}"
+      jobs=("${jobs[@]:1}") ids=("${ids[@]:1}")
+    fi
+    job=$(name "$crate").object
+    { optimize_crate "$1" "$2" "$crate" "${@:3}"; : > "$finished/$job"; } &
+    jobs+=("$job") ids+=($!)
   done
-  for job in "${jobs[@]}"; do wait "$job"; done
-}
+  wait
+  require_finished "${jobs[@]}"
+)
 
 # optimize_crate COMPILER FOLDER CRATE [-O3]. A crate may inline any function below it.
 optimize_crate() {

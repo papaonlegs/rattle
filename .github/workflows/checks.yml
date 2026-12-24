@@ -68,6 +68,8 @@ jobs:
         run: bash rattle/tests/programs/separate/repair_test.sh
       - name: Test the 35 broken programs with simulated builds
         run: python3 rattle/tests/repairs/controls_test.py
+      - name: Test the bootstrap's jobs with simulated steps
+        run: bash rattle/bootstrap/check-jobs-test.sh
       - name: Test the bootstrap driver with simulated stages
         run: bash rattle/bootstrap/check-stages-test.sh
       - name: Test how the recheck of a proof fails

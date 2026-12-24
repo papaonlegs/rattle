@@ -25,6 +25,8 @@ From `rattle/`, run `bash bootstrap/check-stages-test.sh`. It runs [bootstrap.sh
 
 This quick check does not build Rattle or establish that real stages 4 and 5 match.
 
+Run `bash bootstrap/check-jobs-test.sh` after a change to the jobs in [steps.sh](steps.sh). It runs `compile` and `optimize` with simulated steps, and has `wait` give wrong answers, as it can when Linux uses a process ID again. A failed job must still stop the build.
+
 ### Record a baseline
 
 For an example, see [our build of 20 December 2026](records/2026-12-20-x86-64-linux.md).
